@@ -12,6 +12,8 @@ const mt = async (url, method = 'GET', body) => {
   return { status: r.status, data: await r.json().catch(() => ({})) };
 };
 
+// Kunci untuk memverifikasi notifikasi: Signature Secret Key (dashboard baru) dan/atau Server Key
+const SIGKEYS = [E.MIDTRANS_SIGNATURE_KEY, E.MIDTRANS_SERVER_KEY].filter(Boolean);
 const PRICE = 2026, C = 1600, R = 625;                      // harga per titik & ukuran dinding
 const TIERS = [[0, 200], [100000, 400], [500000, 700], [2000000, 1000], [10000000, 1500]];
 const cap = price => TIERS.filter(t => price >= t[0]).pop()[1];   // batas karakter menurut harga
@@ -34,4 +36,4 @@ const expire = () => sb.from('plots').update({ status: 'kedaluwarsa' }).eq('stat
 const handler = fn => async (req, res) => {
   try { await fn(req, res); } catch (e) { console.error(e); res.status(500).json({ error: 'Terjadi kesalahan server.' }); }
 };
-module.exports = { sb, mt, E, SNAP, CORE, PRICE, C, R, cap, SPAM, mkToken, okToken, same, expire, handler };
+module.exports = { sb, mt, E, SIGKEYS, SNAP, CORE, PRICE, C, R, cap, SPAM, mkToken, okToken, same, expire, handler };

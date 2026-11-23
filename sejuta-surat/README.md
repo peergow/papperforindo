@@ -8,7 +8,7 @@ Struktur: `public/index.html` (website) · `api/*.js` (server, Vercel; termasuk 
 
 ## 2. Midtrans (mulai dari Sandbox)
 1. Daftar di dashboard.midtrans.com (KTP + rekening BCA atas nama sendiri).
-2. Settings → Access Keys → salin **Server Key** dan **Client Key** milik Sandbox.
+2. Settings → Access Keys: salin **Client Key**, buat **Server Key** (Snap Checkout: Write, Core API: Read), dan salin **Signature Secret Key** (variabel `MIDTRANS_SIGNATURE_KEY`, dipakai memverifikasi notifikasi).
 3. Aktifkan metode pembayaran QRIS, GoPay/ShopeePay, dan Bank Transfer (VA) bila tersedia untuk akun perorangan Anda.
    Jika Midtrans menolak salah satu metode (error 402), hapus metode itu dari daftar `EW`/`VA` di `api/orders.js`.
 

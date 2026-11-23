@@ -1,12 +1,13 @@
 const crypto = require('crypto');
-const { sb, E, handler } = require('./_lib');
+const { sb, SIGKEYS, handler } = require('./_lib');
 
 // Midtrans memanggil URL ini setiap status pembayaran berubah. Set di dashboard Midtrans:
 // Settings > Payment > Notification URL = https://DOMAINMU/api/webhook
 module.exports = handler(async (req, res) => {
   const n = req.body || {};
-  const sig = crypto.createHash('sha512').update(String(n.order_id) + n.status_code + n.gross_amount + E.MIDTRANS_SERVER_KEY).digest('hex');
-  if (!n.order_id || sig !== n.signature_key) return res.status(401).json({ error: 'signature salah' });
+  const valid = n.order_id && SIGKEYS.some(k =>
+    crypto.createHash('sha512').update(String(n.order_id) + n.status_code + n.gross_amount + k).digest('hex') === n.signature_key);
+  if (!valid) return res.status(401).json({ error: 'signature salah' });
 
   const { data: p } = await sb.from('plots').select('*').eq('order_id', n.order_id).maybeSingle();
   if (!p) return res.json({ ok: true });
