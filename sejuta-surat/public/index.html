@@ -90,7 +90,7 @@ mark{background:#FFD54A;color:#111;border-radius:3px;padding:0 2px}
 .lin{position:relative;padding:20px 22px 12px}
 </style></head><body>
 <canvas id="c" aria-label="Dinding tiga dimensi berisi kertas pesan untuk Indonesia"></canvas>
-<div class="top"><div><h1>Sejuta Surat untuk Indonesia</h1><small>Setiap kertas menyimpan satu harapan untuk Indonesia.</small><small>Beli area di dinding ini mulai <b>Rp2.026 per titik</b> · bayar lewat QRIS, e-wallet, atau transfer bank · <a href="/ketentuan.html#layanan" style="color:#ffb3b8">Cara kerja &amp; harga</a></small></div>
+<div class="top"><div><h1>Sejuta Surat untuk Indonesia</h1><small>Setiap kertas menyimpan satu harapan untuk Indonesia.</small><small>Beli area di dinding ini mulai <b>Rp2.027 per titik</b> · bayar lewat QRIS, e-wallet, atau transfer bank · <a href="/ketentuan.html#layanan" style="color:#ffb3b8">Cara kerja &amp; harga</a></small></div>
 <div class="st"><span><b id="sP">0</b>terpasang</span><span><b id="sR">0</b>tersisa</span><span><b id="sA">0</b>kontributor</span><span><b id="sC">0</b>kota</span></div>
 <div><button class="chip on" id="bWrite">Tulis surat</button> <button class="chip" id="bRead">Baca surat</button> <button class="chip" id="bPrevFree" aria-label="Surat atau petak sebelumnya">‹ Sebelumnya</button> <button class="chip" id="bNextFree" aria-label="Surat atau petak selanjutnya">Selanjutnya ›</button> <button class="chip" id="bAdm">Moderator</button> <a class="chip" href="/ketentuan.html" style="text-decoration:none;display:inline-block">Ketentuan &amp; Kontak</a></div></div>
 <div id="hint"></div>
@@ -135,7 +135,7 @@ mark{background:#FFD54A;color:#111;border-radius:3px;padding:0 2px}
 <script>
 const $=id=>document.getElementById(id),rp=v=>'Rp'+v.toLocaleString('id-ID'),sh=v=>v>=1e6?v/1e6+'jt':v>=1e3?v/1e3+'rb':v,pad=n=>'#'+String(NOM[n]||Object.keys(S.p).length+1).padStart(3,'0');
 const WALLC=['#2F5645','#2D3B63','#5B3338'];
-const PRICE=2026,C=1600,R=625,N=C*R,SQ=R>>1,X0=0,Y0=0,NW=C,NH=R;
+const PRICE=2027,C=1600,R=625,N=C*R,SQ=R>>1,X0=0,Y0=0,NW=C,NH=R;
 
 const CT=[{min:0,m:200},{min:100000,m:400},{min:500000,m:700},{min:2000000,m:1000},{min:10000000,m:1500}];
 const tierOf=pr=>{let t=CT[0];for(const x of CT)if(pr>=x.min)t=x;return t};

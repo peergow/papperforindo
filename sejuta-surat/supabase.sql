@@ -39,3 +39,14 @@ create function admin_stats() returns json language sql security definer as $$
 revoke all on function bump_like(int,int), admin_stats() from public, anon, authenticated;
 
 create index on plots (cell) where status = 'terbit';   -- pencarian surat per petak
+
+-- Data ringan untuk dinding (dipakai /api/plots di versi Cloudflare): tanpa isi surat,
+-- kota & penulis hanya untuk surat yang sudah terbit. Aman dijalankan ulang.
+create or replace view public_plots as
+select p.cell as id, p.c, p.q, p.w, p.h,
+  case when p.status = 'terbit' then 'terbit' else 'moderasi' end as status,
+  case when p.status = 'terbit' then p.city else '' end as city,
+  case when p.status = 'terbit' then p.author else '' end as author,
+  p.anon, p.likes, coalesce(p.published_at, p.created_at) as date, p.id as _seq
+from plots p where p.status in ('pending', 'moderasi', 'terbit');
+revoke all on public_plots from public, anon, authenticated;
