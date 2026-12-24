@@ -313,7 +313,7 @@ $('bPay').onclick=async()=>{const v=val(),e=$('fErr');e.textContent='';
  if(v.msg.length>cur.m)return e.textContent=`Pesan melebihi batas ${cur.m.toLocaleString('id-ID')} karakter untuk area ini. Perbesar area atau persingkat pesan.`;
  if(!$('fOk').checked)return e.textContent='Setujui pedoman publikasi untuk melanjutkan.';
  if(overlaps(cur.c,cur.q,cur.w,cur.h))return e.textContent='Area ini sudah terisi. Pilih area lain.';
- if(Object.values(S.p).some(p=>p.msg.trim()===v.msg.trim()))return e.textContent='Pesan yang sama sudah pernah dikirim.';
+ if(Object.values(S.p).some(p=>(p.msg||'').trim()===v.msg.trim()))return e.textContent='Pesan yang sama sudah pernah dikirim.';
  const btn=$('bPay'),done=cur;btn.disabled=true;
  try{await loadSnap();
   const o=await api('/api/orders',{method:'POST',body:JSON.stringify({c:cur.c,q:cur.q,w:cur.w,h:cur.h,city:v.city,msg:v.msg,author:v.author,anon:v.anon})});
@@ -340,7 +340,7 @@ function likeBtn(id,d){const b=document.createElement('button');b.type='button';
  const ren=()=>{const on=!!S.liked[id];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Batal suka surat ':'Suka surat ')+pad(id));b.innerHTML='';const h=document.createElement('span');h.className='hr';h.textContent=on?'♥':'♡';const n=document.createElement('span');n.textContent=(d.likes||0).toLocaleString('id-ID');b.append(h,n)};
  b.onclick=()=>{if(S.liked[id]){delete S.liked[id];d.likes=Math.max(0,(d.likes||0)-1)}else{S.liked[id]=1;d.likes=(d.likes||0)+1}save();api('/api/like',{method:'POST',body:JSON.stringify({id:+id,delta:S.liked[id]?1:-1})}).catch(()=>{});ren();if(S.liked[id]){b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),400)}};ren();return b}
 function readerData(){const a=[];for(const id in S.p){const d=S.p[id];if(d.status!=='terbit')continue;
-  if(rq&&!((d.msg+' '+d.city+' '+(d.anon?'':d.author)+' '+NOM[id]+' '+pad(+id)).toLowerCase().includes(rq)||rIds.has(+id)))continue;a.push([+id,d])}
+  if(rq&&!(((d.msg||'')+' '+d.city+' '+(d.anon?'':d.author)+' '+NOM[id]+' '+pad(+id)).toLowerCase().includes(rq)||rIds.has(+id)))continue;a.push([+id,d])}
  a.sort((x,y)=>rs==='top'?((y[1].likes||0)-(x[1].likes||0))||y[1].date.localeCompare(x[1].date):rs==='new'?y[1].date.localeCompare(x[1].date):x[1].date.localeCompare(y[1].date));return a}
 function miniFlag(d){const cv=document.createElement('canvas');cv.width=300;cv.height=Math.round(300*R/C);const x=cv.getContext('2d');WALLC.forEach((c,i)=>{x.fillStyle=c;x.fillRect(i*100,0,101,cv.height)});
  const k=300/C,bx=d.c*k,by=d.q*k,bw=Math.max(d.w*k,16),bh=Math.max(d.h*k,16);x.fillStyle=d.q+d.h/2<=SQ?'#C70204':'#FCF3DC';x.fillRect(bx,by,bw,bh);x.lineWidth=6;x.strokeStyle='#FFD54A';x.strokeRect(bx-4,by-4,bw+8,bh+8);return cv}
@@ -434,7 +434,7 @@ resize();stats();document.fonts&&document.fonts.ready.then(draw);
 let AT='';try{AT=sessionStorage.getItem('at')||''}catch(e){}
 async function api(p,o={}){const r=await fetch(p,{...o,headers:{'Content-Type':'application/json',...(AT?{Authorization:'Bearer '+AT}:{}),...(o.headers||{})}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Gagal ('+r.status+')'),{status:r.status});return j}
 const MSG={};let rIds=new Set();
-async function loadPlots(fresh){try{const j=await api('/api/plots'+(fresh?'?fresh='+Date.now():''));S.p={};j.plots.forEach(d=>{if(d.status==='terbit'){if(MSG[d.id]!=null)d.msg=MSG[d.id];else d.lazy=1}S.p[d.id]=d});OWN.fill(0);Object.entries(S.p).forEach(([id,d])=>mark(d,+id));renum();stats();draw();if(!$('tC').hidden)list()}catch(e){}}
+async function loadPlots(fresh){try{const j=await api('/api/plots'+(fresh?'?fresh='+Date.now():''));S.p={};j.plots.forEach(d=>{if(d.status==='terbit'){if(MSG[d.id]!=null)d.msg=MSG[d.id];else{d.msg='';d.lazy=1}}S.p[d.id]=d});OWN.fill(0);Object.entries(S.p).forEach(([id,d])=>mark(d,+id));renum();stats();draw();if(!$('tC').hidden)list()}catch(e){}}
 /* Isi surat dimuat per kebutuhan (surat yang dibuka / dibaca / dicari), bukan sekaligus */
 const ZQ=new Set(),ZF=new Set();let ZT=0,ZW=[];
 function want(id){id=+id;if(MSG[id]==null&&!ZQ.has(id)&&!ZF.has(id)){ZQ.add(id);clearTimeout(ZT);ZT=setTimeout(flushNeed,60)}}
