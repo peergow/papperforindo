@@ -19,7 +19,7 @@ export const onRequest = route(async ({ request, env, db }) => {
     if (Number(n.gross_amount) !== Number(p.price))
       await db.patch(`plots?id=eq.${p.id}`, { status: 'perlu_refund', flag: 'Nominal tidak cocok' });
     else {
-      const now = new Date().toISOString(), next = p.flag ? 'moderasi' : 'terbit';        // lolos filter → tayang otomatis
+      const now = new Date().toISOString(), next = env.HOLD_FLAGGED === 'true' && p.flag ? 'moderasi' : 'terbit';  // bawaan: semua tayang otomatis
       try {
         await db.patch(`plots?id=eq.${p.id}&status=in.(pending,kedaluwarsa)`, { status: next, paid_at: now, published_at: next === 'terbit' ? now : null });
       } catch (e) {
