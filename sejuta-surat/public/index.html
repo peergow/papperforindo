@@ -115,7 +115,7 @@ mark{background:#FFD54A;color:#111;border-radius:3px;padding:0 2px}
 <div id="nmBox"><label for="fName">Ditulis oleh *</label><input id="fName" maxlength="60"></div>
 <label class="chk"><input type="checkbox" id="fAnon"> Tampilkan sebagai anonim</label>
 <label class="chk"><input type="checkbox" id="fOk"> Saya setuju dengan <a href="/ketentuan.html#pedoman" target="_blank" rel="noopener" style="color:inherit">pedoman publikasi</a> dan <a href="/ketentuan.html" target="_blank" rel="noopener" style="color:inherit">ketentuan layanan</a>: tanpa ujaran kebencian, ancaman, data pribadi orang lain, penipuan, atau iklan politik.</label>
-<div id="pv" style="margin-top:12px"></div><div class="note">Bayar lewat QRIS atau e-wallet (di atas Rp2 juta tersedia juga transfer bank). Suratmu tayang otomatis setelah pembayaran diterima, kecuali perlu tinjauan moderator.</div>
+<div id="pv" style="margin-top:12px"></div><div class="note">Bayar lewat QRIS atau e-wallet (di atas Rp2 juta tersedia juga transfer bank). Suratmu tayang otomatis setelah pembayaran diterima.</div>
 </div></div></div>
 <div id="tC" hidden><input id="q" placeholder="Cari kode, nama penulis, atau kota"><div class="row"><button class="chip on" data-f="all">Semua</button><button class="chip" data-f="av">Tersedia</button><button class="chip" data-f="sold">Terisi</button></div><div id="list" style="margin-top:10px"></div></div>
 </div>
@@ -239,8 +239,8 @@ function showInfo(p){const o=ownerOf(p.c,p.q),d=o,id=OWN[p.q*C+p.c]||p.id;$('inf
  const back=document.createElement('button');back.className='btn alt';back.textContent='Kembali ke dinding';back.onclick=unfocus;
  const rows=[['Ukuran',`${p.w}×${p.h} titik (${(p.w*p.h).toLocaleString('id-ID')} titik)`],['Posisi',`kolom ${p.c+1}, baris ${p.q+1}`]];
  if(d&&d.status==='terbit'){$('iT').textContent='Surat '+pad(id);$('iM').textContent=`Dari ${d.city} · ditulis oleh ${d.anon?'Anonim':d.author}`;$('iB').textContent=d.lazy?'Memuat surat…':d.msg;if(d.lazy)need(id,()=>{if(sel===p)showInfo(p)});$('iB').className='msg';rows.push(['Terbit',new Date(d.date).toLocaleDateString('id-ID',{dateStyle:'long'})]);$('iR').append(likeBtn(id,d),shareBtn(id,d))}
- else if(d){$('iT').textContent='Area '+pad(id);$('iM').textContent='Sedang menunggu moderasi sebelum tayang.'}
- else{$('iT').textContent='Area kosong';$('iM').textContent='Atur ukuran petakmu, lalu beli dan pasang pesan. Petak tampil di dinding setelah dimoderasi.';const pe=$('iP');pe.hidden=false;pe.textContent=rp(p.price);pe.style.fontSize=pe.textContent.length>11?'34px':'56px';rows.push(['Batas pesan',p.m+' karakter']);
+ else if(d){$('iT').textContent='Area '+pad(id);$('iM').textContent='Area ini sedang dipesan dan menunggu pembayaran.'}
+ else{$('iT').textContent='Area kosong';$('iM').textContent='Atur ukuran petakmu, lalu beli dan pasang pesan. Petak tampil di dinding setelah pembayaran diterima.';const pe=$('iP');pe.hidden=false;pe.textContent=rp(p.price);pe.style.fontSize=pe.textContent.length>11?'34px':'56px';rows.push(['Batas pesan',p.m+' karakter']);
   const sz=document.createElement('div');sz.style.cssText='display:flex;gap:8px;width:100%;align-items:end';
   const mk=(lb,v,mx)=>{const w=document.createElement('div');w.style.flex='1';const l=document.createElement('label');l.textContent=lb;const i=document.createElement('input');i.type='number';i.min=1;i.max=mx;i.value=v;w.append(l,i);return[w,i]};
   const[wa,wi]=mk('Lebar (titik)',p.w,C-p.c),[ha,hi]=mk('Tinggi (titik)',p.h,R-p.q);sz.append(wa,ha);$('iR').append(sz);
@@ -361,7 +361,7 @@ async function admin(){const box=$('adm');
  if(!AT){box.innerHTML='<label for="ap">Kata sandi moderator</label><input id="ap" type="password" autocomplete="current-password"><div class="row"><button class="btn" id="al">Masuk</button></div><div class="err" id="ae"></div>';
   $('al').onclick=async()=>{try{const j=await api('/api/admin',{method:'POST',body:JSON.stringify({action:'login',password:$('ap').value})});AT=j.token;try{sessionStorage.setItem('at',AT)}catch(e){}admin()}catch(e){$('ae').textContent=e.message}};return}
  let j;try{j=await api('/api/admin')}catch(e){AT='';try{sessionStorage.removeItem('at')}catch(x){}return admin()}
- box.innerHTML=`<p><b>Pendapatan kotor:</b> ${rp(j.stats.gross)} · <b>Surat tayang:</b> ${j.stats.published}<br>Biaya penyedia pembayaran belum dihitung; lihat dashboard Midtrans.</p><div id="rf"></div><h3>Antrean moderasi (${j.queue.length})</h3><div id="ql"></div>`;
+ box.innerHTML=`<p><b>Pendapatan kotor:</b> ${rp(j.stats.gross)} · <b>Surat tayang:</b> ${j.stats.published}<br>Biaya penyedia pembayaran belum dihitung; lihat dashboard Midtrans.</p><div id="rf"></div><h3>Antrean moderasi (${j.queue.length})</h3><p style="opacity:.7;margin:0 0 6px">Hanya terisi jika penahanan surat bertanda diaktifkan. Biasanya kosong, dan kalau kosong tidak ada yang perlu dilakukan.</p><div id="ql"></div><h3>Pesanan belum dibayar (${j.pending.length})</h3><p style="opacity:.7;margin:0 0 6px">Area yang ditahan karena pembeli menekan Bayar tapi belum membayar. Lepas jika itu uji coba atau sudah terlalu lama. Kalau pembeli ternyata membayar setelah dilepas, sistem tetap memprosesnya selama areanya masih kosong.</p><div id="pl"></div><h3>Surat terbaru yang tayang (${j.recent.length})</h3><p style="opacity:.7;margin:0 0 6px">Periksa secara berkala. Tulisan merah berarti surat memuat tautan atau kontak. Sembunyikan menghapus surat dari dinding dan membuka lagi areanya.</p><div id="rcnt"></div>`;
  if(j.refunds.length){const h=document.createElement('div');h.className='note';h.textContent='Perlu refund manual di dashboard Midtrans: '+j.refunds.map(r=>r.order_id+' ('+rp(r.price)+')').join(', ');$('rf').append(h)}
  const ql=$('ql');if(!j.queue.length)ql.textContent='Antrean kosong.';
  j.queue.forEach(d=>{const bx=document.createElement('div');bx.style.cssText='border:1px solid #ffffff22;padding:10px;margin:8px 0';
@@ -369,7 +369,17 @@ async function admin(){const box=$('adm');
   if(d.flag){const f=document.createElement('div');f.className='err';f.textContent=d.flag;bx.append(f)}
   const act=async a=>{try{await api('/api/admin',{method:'POST',body:JSON.stringify({action:a,id:d.id})});await loadPlots(1);admin()}catch(e){toast(e.message)}};
   const r=document.createElement('div');r.className='row';const a=document.createElement('button');a.className='btn';a.textContent='Setujui';a.onclick=()=>act('approve');
-  const x=document.createElement('button');x.className='btn alt';x.textContent='Tolak (refund manual)';x.onclick=()=>{if(confirm('Tolak surat ini? Dana harus dikembalikan manual lewat dashboard Midtrans (order '+d.order_id+').'))act('reject')};r.append(a,x);bx.append(r);ql.append(bx)})}
+  const x=document.createElement('button');x.className='btn alt';x.textContent='Tolak (refund manual)';x.onclick=()=>{if(confirm('Tolak surat ini? Dana harus dikembalikan manual lewat dashboard Midtrans (order '+d.order_id+').'))act('reject')};r.append(a,x);bx.append(r);ql.append(bx)});
+ const pl=$('pl');if(!j.pending.length)pl.textContent='Tidak ada.';else{
+  const ra=document.createElement('button');ra.className='btn alt';ra.textContent='Lepas semua';ra.onclick=async()=>{if(confirm('Lepas semua pesanan yang belum dibayar?')){try{await api('/api/admin',{method:'POST',body:JSON.stringify({action:'releaseAll'})});await loadPlots(1);admin()}catch(e){toast(e.message)}}};pl.append(ra);
+  j.pending.forEach(d=>{const bx=document.createElement('div');bx.style.cssText='border:1px solid #ffffff22;padding:8px 10px;margin:6px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+   const t=document.createElement('div');t.style.flex='1';t.textContent=`${pad(d.cell)} · ${d.w}×${d.h} titik · ${rp(d.price)} · ${d.order_id} · berakhir ${new Date(d.expires_at).toLocaleString('id-ID')}`;
+   const b=document.createElement('button');b.className='btn alt';b.textContent='Lepas';b.onclick=async()=>{try{await api('/api/admin',{method:'POST',body:JSON.stringify({action:'release',id:d.id})});await loadPlots(1);admin()}catch(e){toast(e.message)}};bx.append(t,b);pl.append(bx)})}
+ const rc=$('rcnt');if(!j.recent.length)rc.textContent='Belum ada.';else j.recent.forEach(d=>{const bx=document.createElement('div');bx.style.cssText='border:1px solid #ffffff22;padding:8px 10px;margin:6px 0';
+  const t=document.createElement('div');t.textContent=`${pad(d.cell)} · ${d.city} · ${d.anon?'Anonim':d.author} · ${d.order_id}`;const m=document.createElement('div');m.textContent=d.msg.length>220?d.msg.slice(0,220)+'…':d.msg;m.style.margin='4px 0';bx.append(t,m);
+  if(d.flag){const f=document.createElement('div');f.className='err';f.textContent=d.flag;bx.append(f)}
+  const b=document.createElement('button');b.className='btn alt';b.textContent='Sembunyikan';b.onclick=async()=>{if(confirm('Sembunyikan surat ini dari dinding? Areanya dibuka lagi. Urus pengembalian dana lewat dashboard Midtrans bila perlu (order '+d.order_id+').')){try{await api('/api/admin',{method:'POST',body:JSON.stringify({action:'hide',id:d.id})});await loadPlots(1);admin()}catch(e){toast(e.message)}}};bx.append(b);rc.append(bx)})
+}
 $('bAdm').onclick=()=>{admin();open('mAdm')};$('bPro').onclick=()=>open('mPro');
 
 function stats(){const l=Object.values(S.p).filter(d=>d.status==='terbit');$('sP').textContent=l.length.toLocaleString('id-ID');$('sR').textContent=(N-Object.values(S.p).reduce((a,d)=>a+d.w*d.h,0)).toLocaleString('id-ID');
