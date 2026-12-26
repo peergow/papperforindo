@@ -21,7 +21,7 @@ tidak dipakai lagi; boleh dihapus.
    MIDTRANS_SIGNATURE_KEY, ADMIN_PASSWORD, ADMIN_SECRET.
 6. **Save and Deploy**. Setelah deploy, jika mengubah variabel, lakukan deploy ulang agar terbaca.
 
-## 4. Cek
+## 4. Cek 
 - `/api/ping` → `{"ok":true}` · `/api/config` → `clientKey` terisi · halaman utama menampilkan dinding.
 
 ## 5. Midtrans
